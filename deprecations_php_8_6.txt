@@ -39,7 +39,7 @@ The following list provides a short overview of the functionality targeted for d
     * Passing objects as parameters to the ''bzip2.decompress'' and ''bzip2.compress'' stream filters
     * Passing objects for <php>$vars</php> parameter of <php>mb_convert_variables()</php>
     * Passing objects for <php>$data</php> parameter of <php>http_build_query()</php>
-  * Deprecate function aliases with non-canonical type name 
+  * Deprecate function aliases with non-canonical type name
     * Deprecate <php>is_double()</php>, an alias of <php>is_float()</php>
     * Deprecate <php>is_integer()</php>, an alias of <php>is_int()</php>
     * Deprecate <php>is_long()</php>, an alias of <php>is_int()</php>
@@ -185,7 +185,7 @@ The motivation for this deprecation is to properly reserve this identifier as a 
 
 The analysis performed at part of the [[optin_block_scoping|let construct (Block Scoping)]] RFC indicated an insignificant usage of "let" in the wild.
 
-If accepted, calling a class, interface, trait, enum, constant, or function "let" will emit a deprecation 
+If accepted, calling a class, interface, trait, enum, constant, or function "let" will emit a deprecation
 
 <blockquote>
 Deprecated: Calling a {class|trait|interface|enum|constant|function} "let" is deprecated
@@ -213,7 +213,7 @@ Full details: https://gist.github.com/jrfnl/e540ce964e348d5ab6ebf07937763173
 "''namespace''" is currently a semi-reserved keyword, which makes it allowed to be used as a class member name. The proposal is to deprecate the usage of <php>namespace</php> as a constant and static property name, to later promote it to a fully reserved keyword.
 
 <PHP>
-class Foo { 
+class Foo {
   const NAMESPACE = '';  // deprecated
   static $namespace = ''; // deprecated
 }
@@ -222,6 +222,7 @@ class Foo {
 The motivation is to reserve ''namespace'' for future syntax. In particular, it would allow a future ''::namespace'' pseudo-constant, analogous to ''::class'', for directory namespaces (eg. to replace stringy APIs like "''Order\\Domain\\Entities''" with ''\Order\Domain\Entities::namespace'' for better IDE support). Methods named "namespace", such as ''Route::namespace()'', are not affected.
 
 A search on GitHub yields ~120 matching files. Affected code can migrate by renaming the member to a name like ''NAMESPACE_NAME''.
+
 
 If accepted, declaring such member will emit a deprecation:
 
@@ -273,7 +274,7 @@ Full details: https://gist.github.com/jrfnl/9c1430200757daa529b5f9b667585b10
 
 The motivation for this deprecation is to properly reserve this identifier for the [[pattern-matching|pattern matching RFC]].
 
-If accepted, calling a class, interface, trait, enum, constant, or function "is" will emit a deprecation 
+If accepted, calling a class, interface, trait, enum, constant, or function "is" will emit a deprecation
 
 <blockquote>
 Deprecated: Calling a {class|trait|interface|enum|constant|function} "is" is deprecated
@@ -438,7 +439,7 @@ As explained previously, if the callback provided takes the argument by referenc
 
 Therefore we propose to deprecate passing objects for the $array parameter of <php>array_walk()</php> and <php>array_walk_recursive()</php>
 
-If accepted, calling <php>array_walk()</php> or <php>array_walk_recursive()</php> with an object will emit a deprecation notice: 
+If accepted, calling <php>array_walk()</php> or <php>array_walk_recursive()</php> with an object will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for argument #1 $array to array_walk{_recursive}() is deprecated, call get_object_vars() first instead
@@ -457,7 +458,7 @@ Deprecated: Passing an object for argument #1 $array to array_walk{_recursive}()
 The motivation has been detailed above, and this is a relatively unknown feature.
 Therefore, we propose to deprecate passing an object for the <php>$option</php> argument to <php>inflate_init()</php> and <php>deflate_init()</php>.
 
-If accepted, calling <php>inflate_init()</php> or <php>deflate_init()</php> with an object will emit a deprecation notice: 
+If accepted, calling <php>inflate_init()</php> or <php>deflate_init()</php> with an object will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for argument #2 $option to {in|de}flate_init() is deprecated, call get_object_vars() first instead
@@ -478,7 +479,7 @@ However we cannot prevent passing objects to <php>stream_filter_prepend()</php> 
 Therefore we propose to check in the ''php_zlib_filter_create()'' C function that the filter parameters, if provided, are of type array, or for ''zlib.deflate'' it may also be of type int.
 Especially as [[https://www.php.net/manual/en/filters.compression.php|the PHP documentation only mentions the possibility to pass the parameters as an associative array]].
 
-If accepted, attempting to set an object as filter parameters for the ''zlib.inflate'' and ''zlib.deflate'' stream filters will emit a deprecation notice: 
+If accepted, attempting to set an object as filter parameters for the ''zlib.inflate'' and ''zlib.deflate'' stream filters will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for filter parameters for zlib.{de|in}flate is deprecated, call get_object_vars() first instead
@@ -499,7 +500,7 @@ However we cannot prevent passing objects to <php>stream_filter_prepend()</php> 
 Therefore we propose to check in the ''php_bz2_filter_create()'' C function that the filter parameters, if provided, are of type array.
 Especially as [[https://www.php.net/manual/en/filters.compression.php|the PHP documentation only mentions the possibility to pass the parameters as an associative array]].
 
-If accepted, attempting to set an object as filter parameters for the ''bzip2.decompress'' and ''bzip2.compress'' stream filters will emit a deprecation notice: 
+If accepted, attempting to set an object as filter parameters for the ''bzip2.decompress'' and ''bzip2.compress'' stream filters will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for filter parameters for bzip2.{de}compress is deprecated, call get_object_vars() first instead
@@ -520,7 +521,7 @@ Therefore, we propose to deprecate passing an object for the <php>$vars</php> ar
 Moreover, this function is extremely weird in that it takes the variable by reference to modify it in-place.
 The same behaviour can be achieved using the <php>mb_convert_encoding()</php> function in a cleaner and more intuitive way, as it also permits arrays that are converted recursively.
 
-If accepted, calling <php>mb_convert_variables()</php> with an object will emit a deprecation notice: 
+If accepted, calling <php>mb_convert_variables()</php> with an object will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for argument #3 $vars to mb_convert_variables() is deprecated, call get_object_vars() first instead
@@ -560,7 +561,7 @@ function convert_obj_to_arr_rec(mixed $v)
 }
 </PHP>
 
-If accepted, calling <php>http_build_query()</php> with an object will emit a deprecation notice: 
+If accepted, calling <php>http_build_query()</php> with an object will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Passing an object for argument #1 $data to http_build_query() is deprecated, call get_object_vars() first instead
@@ -810,7 +811,7 @@ Finally, the intl extension provides a direct replacement which is more accurate
 
 Therefore, we propose to deprecate the <php>strcoll()</php> function and recommand using <php>Collator::compare()</php> instead.
 
-If accepted, calling <php>strcoll()</php> will emit a deprecation notice: 
+If accepted, calling <php>strcoll()</php> will emit a deprecation notice:
 
 <blockquote>
 Deprecated: Function strcoll() is deprecated, use Collator::compare() instead
@@ -832,7 +833,7 @@ Full details: https://gist.github.com/jrfnl/28c192b1f2a1fa1ae06b9df9646c1da5
 This flag sorts an array using the <php>strcoll()</php> function.
 The same problems that <php>strcoll()</php> has also apply to this flag: relying on global state, not binary safe, may sort incorrectly.
 And like <php>strcoll()</php> it has alternatives provided by the intl extension, which are:
- 
+
   * <php>Collator::sort()</php>
   * <php>Collator::asort()</php>
   * <php>Collator::sort()</php>
@@ -888,7 +889,7 @@ Full details: https://gist.github.com/jrfnl/cc0221a1de954b6c7fa8d26da3fbab28
 
   * Author: Sjoerd Langkemper <sjoerd-php@linuxonly.nl>
 
-The ''dechunk'' stream filter is an undocumented feature in PHP designed to decode HTTP chunked transfer encoding. While it is utilized internally by PHP's HTTP stream wrapper, its exposure to userland (particularly through [[https://www.php.net/manual/en/wrappers.php.php#wrappers.php.filter|''php://filter'']]) has become a notorious vector for security exploits. 
+The ''dechunk'' stream filter is an undocumented feature in PHP designed to decode HTTP chunked transfer encoding. While it is utilized internally by PHP's HTTP stream wrapper, its exposure to userland (particularly through [[https://www.php.net/manual/en/wrappers.php.php#wrappers.php.filter|''php://filter'']]) has become a notorious vector for security exploits.
 
 This proposal seeks to deprecate the ''dechunk'' filter for userland usage in PHP 8.6 to eliminate a high-risk attack surface.
 
@@ -1082,8 +1083,8 @@ str_pad(dechex(spl_object_id($obj)), 16, '0', STR_PAD_LEFT) .
 sprintf(32, "%016x0000000000000000", spl_object_id($obj))
 </php>
 
-Accordingly, we propose to deprecate <php>spl_object_hash()</php>.
-If accepted, calling the method will emit the following deprecation:
+Accordingly, we propose to deprecate <php>spl_object_hash()</php>. If
+accepted, calling the method will emit the following deprecation:
 
 <blockquote>
 Deprecated: Function spl_object_hash() is deprecated since 8.6, consider
@@ -1130,7 +1131,7 @@ CSV processing functionality does not naturally belong in <php>SplFileObject</ph
 
   * Author: Kamil Tekiela
 
-This function creates an empty <php>mysqli_stmt</php> object that still needs to be prepared before use. There is no justified reason for this function to exist. It is the source of many ways in which mysqli objects can be left in an inconsistent state. It looks like it is only used in PHP unit tests. It's not used in any popular open-source project. Since this function doesn't provide any tangible value and leads to confusing code, it should be removed to reduce language complexity. 
+This function creates an empty <php>mysqli_stmt</php> object that still needs to be prepared before use. There is no justified reason for this function to exist. It is the source of many ways in which mysqli objects can be left in an inconsistent state. It looks like it is only used in PHP unit tests. It's not used in any popular open-source project. Since this function doesn't provide any tangible value and leads to confusing code, it should be removed to reduce language complexity.
 
 <PHP>
 $stmt = $mysqli->stmt_init();
@@ -1151,7 +1152,7 @@ The procedural style function <php>mysqli_stmt_init()</php> will also be depreca
 Deprecated: Function mysqli_stmt_init() is deprecated, use mysqli_prepare() instead
 </blockquote>
 
-An alternative and almost unknown way of calling this function is through the constructor, which is equally useless. This proposal includes the deprecation of this feature, i.e. calling <php>mysqli_stmt::__construct</php> without the second argument. 
+An alternative and almost unknown way of calling this function is through the constructor, which is equally useless. This proposal includes the deprecation of this feature, i.e. calling <php>mysqli_stmt::__construct</php> without the second argument.
 
 <PHP>
 $stmt = new mysqli_stmt($mysqli);
@@ -1184,11 +1185,11 @@ This function can be used to retrieve internal implementation details of the cur
   * Character set name. The same as is returned by <php>mysqli_character_set_name()</php>
   * Default collation name for that charset as defined by mysqlnd, not by the server. As this information doesn't correspond to the true values defined by the server it is of no use to anyone.
   * Directory from which the charset information was imported. Used only with libmysql for dynamically loaded character sets. In mysqlnd it's an empty string.
-  * Minimum and maximum character length of the character set. This is the only truly useful and correct information provided by this function, but it is still an implementation detail and in my opinion, not something that a PHP user would ever need to know. 
-  * Collation ID as defined by mysqlnd. It's just a number. It cannot be used for anything as it's not guaranteed that it's the same as defined in MySQL/MariaDB. As of PHP 8.6, it is set to 0 in all cases. Even in libmysql it's no longer used, other than for finding out the default collation of a charset for backwards compatibility reasons. 
+  * Minimum and maximum character length of the character set. This is the only truly useful and correct information provided by this function, but it is still an implementation detail and in my opinion, not something that a PHP user would ever need to know.
+  * Collation ID as defined by mysqlnd. It's just a number. It cannot be used for anything as it's not guaranteed that it's the same as defined in MySQL/MariaDB. As of PHP 8.6, it is set to 0 in all cases. Even in libmysql it's no longer used, other than for finding out the default collation of a charset for backwards compatibility reasons.
   * State. In libmysql it is always the value 1. In libmysql it was a bitflag of internal characteristics of the character set. It has no use in PHP.
 
-The proposal is to deprecate and remove this function, and its OO-style alias <php>mysqli::get_charset()</php>, and later remove it without a substitute. It's pretty unlikely that any PHP project still uses this function, and if they do, they probably don't know that it returns falsified information. The only uses I was able to find (see the user comment in PHP manual) are people incorrectly assuming that it returns the currently set collation. By removing this function, we reduce one more point of confusion for PHP users. 
+The proposal is to deprecate and remove this function, and its OO-style alias <php>mysqli::get_charset()</php>, and later remove it without a substitute. It's pretty unlikely that any PHP project still uses this function, and if they do, they probably don't know that it returns falsified information. The only uses I was able to find (see the user comment in PHP manual) are people incorrectly assuming that it returns the currently set collation. By removing this function, we reduce one more point of confusion for PHP users.
 
 If accepted, calling <php>mysqli_get_charset()</php> will emit a deprecation notice:
 
@@ -1250,3 +1251,4 @@ The actual removal of the affected functionality will happen no earlier than PHP
 ===== Removed from this proposal =====
 
 The following entries were originally added to this proposal and then dropped.
+
