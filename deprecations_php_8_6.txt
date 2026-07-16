@@ -124,6 +124,9 @@ If accepted, use of the <php>list()</php> construct emits the following deprecat
 Deprecated: The list() construct is deprecated, use [...] instead
 </blockquote>
 
+Impact analysis: Deprecate the list() construct: 12.275 occurrences in 5.545 files
+Full details: https://gist.github.com/jrfnl/9ca4af66f31c5afd08a4598ae73c0ded
+
 <doodle title="Deprecate the list() construct?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -158,6 +161,9 @@ If accepted, a <php>return</php> inside a <php>finally</php> block emits the fol
 Deprecated: Returning from a finally block is deprecated
 </blockquote>
 
+Impact analysis: Deprecate return from finally: 8 occurrences
+Full details: https://gist.github.com/jrfnl/7902d86aa5d6b306e0edad9d7c1ff274
+
 <doodle title="Deprecate returning from a finally block?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -191,6 +197,9 @@ If accepted, using "let" as a value for the second argument of <php>class_alias(
 Deprecated: class_alias: Passing "let" as value to argument #2 ($alias) is deprecated
 </blockquote>
 
+Impact analysis: Deprecate identifier "let": 3 occurrences
+Full details: https://gist.github.com/jrfnl/e540ce964e348d5ab6ebf07937763173
+
 <doodle title="Deprecate using let as an identifier?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -214,12 +223,14 @@ The motivation is to reserve ''namespace'' for future syntax. In particular, it 
 
 A search on GitHub yields ~120 matching files. Affected code can migrate by renaming the member to a name like ''NAMESPACE_NAME''.
 
-
 If accepted, declaring such member will emit a deprecation:
 
 <blockquote>
 Deprecated: Declaring {class|interface|trait|enum} {constant|static property} "namespace" is deprecated
 </blockquote>
+
+Impact analysis: Deprecate namespace as class constant or static property: 21 occurrences
+Full details: https://gist.github.com/jrfnl/a23b568f7b99775a1a3434e7176ced48
 
 <doodle title="Deprecate using namespace as a class constant or static property name?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -246,6 +257,9 @@ If accepted, using "in", "out", or "inout" as a value for the second argument of
 <blockquote>
 Deprecated: class_alias: Passing "{in|out|inout}" as value to argument #2 ($alias) is deprecated
 </blockquote>
+
+Impact analysis: Deprecate identifiers in/out/inout: 33 occurrences. in: 25 (includes Doctrine, Laminas, Laravel and Magento), out: 8, inout: 0
+Full details: https://gist.github.com/jrfnl/9c1430200757daa529b5f9b667585b10
 
 <doodle title="Deprecate using in, out, and inout as identifiers?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -277,6 +291,9 @@ If accepted, using "is" as an alias name in a use declaration will emit a compil
 Deprecated: using "is" as a class name is deprecated
 </blockquote>
 
+Impact analysis: Deprecate identifier "is": 9 occurrences
+Full details: https://gist.github.com/jrfnl/49ee0a1b863d56e85b8b4b18bbcc79c9
+
 <doodle title="Deprecate using is as an identifier?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -298,6 +315,9 @@ If accepted, calling a function "readonly" will emit a deprecation:
 <blockquote>
 Deprecated: Calling a function "readonly" is deprecated
 </blockquote>
+
+Impact analysis: Deprecate identifier readonly as function: 2 occurrences
+Full details: https://gist.github.com/jrfnl/fb680994d2d6f99c36e68a710fc2740d
 
 <doodle title="Deprecate the possibility to name a function readonly?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -328,6 +348,9 @@ If accepted, using "_" as an alias name in a use declaration will emit a compile
 Deprecated: using "_" as a class name is deprecated
 </blockquote>
 
+Impact analysis: Deprecate _ as constant/compile time alias: 7 occurrences
+Full details: https://gist.github.com/jrfnl/f7ad1aad5842187e44c16be2f34ad9eb
+
 <doodle title="Deprecate using _ as a constant and compile time alias?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -355,6 +378,11 @@ If accepted, calling the <php>_()</php> function will emit the following depreca
 <blockquote>
 Deprecated: The _() function is deprecated, use gettext() instead
 </blockquote>
+
+Impact analysis: Deprecate _ as function name and the _() function: 4 + 96 occurrences
+Full details: 
+https://gist.github.com/jrfnl/f7ad1aad5842187e44c16be2f34ad9eb
+https://gist.github.com/jrfnl/bf2b5fb4ef1f836db2d8d84ee4828dc2
 
 <doodle title="Deprecate using _ as a function name and the _() function alias for gettext()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -586,6 +614,9 @@ If accepted, calling <php>is_double()</php> will emit a deprecation notice:
 Deprecated: Function is_double() is deprecated, use is_float() instead
 </blockquote>
 
+Impact analysis: Deprecate is_double(): 35 occurrences
+Full details: https://gist.github.com/jrfnl/e646412ca381ea0feca27604e713af0b
+
 <doodle title="Deprecate is_double()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -616,6 +647,9 @@ If accepted, calling <php>is_integer()</php> will emit a deprecation notice:
 <blockquote>
 Deprecated: Function is_integer() is deprecated, use is_int() instead
 </blockquote>
+
+Impact analysis: Deprecate is_integer(): 303 occurrences
+Full details: https://gist.github.com/jrfnl/90cede1a93ddb217123c5ff9e6b3dbb6
 
 <doodle title="Deprecate is_integer()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -648,6 +682,9 @@ If accepted, calling <php>is_long()</php> will emit a deprecation notice:
 Deprecated: Function is_long() is deprecated, use is_int() instead
 </blockquote>
 
+Impact analysis: Deprecate is_long(): 16 occurrences
+Full details: https://gist.github.com/jrfnl/27b7b20240c6ebc2a227130d0367d108
+
 <doodle title="Deprecate is_long()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -673,6 +710,9 @@ If accepted, calling <php>doubleval()</php> will emit a deprecation notice:
 <blockquote>
 Deprecated: Function doubleval() is deprecated, use floatval() instead
 </blockquote>
+
+Impact analysis: Deprecate doubleval(): 8 occurrences
+Full details: https://gist.github.com/jrfnl/c6df988ab223d0e905e4d6c9a18da8cc
 
 <doodle title="Deprecate doubleval()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -700,6 +740,9 @@ To avoid the confusing case of a parameter still existing but only being allowed
 Deprecated: Argument #3 ($case_insensitive) is ignored and treated as false since declaration of case-insensitive constants is no longer supported, passing the argument explicitly is unnecessary.
 </blockquote>
 
+Impact analysis: Deprecate define() $case_insensitive: 42 occurrences
+Full details: https://gist.github.com/jrfnl/610c5c0c21f1ff45d1932ba1f49bf621
+
 Since the default has always been that the value is false, there are not backwards compatibility concerns about callers needing to provide false on previous versions.
 
 <doodle title="Deprecate define() with $case_insensitive being specified?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
@@ -722,6 +765,9 @@ If accepted, calling is_subclass_of with a string but strings not being allowed 
 Deprecated: Calling is_subclass_of() with a string but with $allow_string = false is deprecated, if the class should not be autoloaded check class_exists() and then call is_subclass_of() with $allow_string = true if the class is already loaded.
 </blockquote>
 
+Impact analysis: Deprecate is_subclass_of() with string and $allow_string false: 0 occurrences
+Full details: https://gist.github.com/jrfnl/6c95a9b2408bee1a1e85e1629de6a2fd
+
 <doodle title="Deprecate is_subclass_of with string when $allow_string is false?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -741,6 +787,9 @@ If accepted, calling is_subclass_of with a string but strings not being allowed 
 <blockquote>
 Deprecated: Calling is_a() with a string but with $allow_string = false is deprecated, if the class should not be autoloaded check class_exists() and then call is_a() with $allow_string = true if the class is already loaded.
 </blockquote>
+
+Impact analysis: Deprecate is_a() with string and $allow_string false: 0 occurrences
+Full details: https://gist.github.com/jrfnl/17c0dc1d402ea97eec887a96b117f9be
 
 <doodle title="Deprecate is_a with string when $allow_string is false?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -766,6 +815,9 @@ If accepted, calling <php>strcoll()</php> will emit a deprecation notice:
 <blockquote>
 Deprecated: Function strcoll() is deprecated, use Collator::compare() instead
 </blockquote>
+
+Impact analysis: Deprecate strcoll(): 11 occurrences
+Full details: https://gist.github.com/jrfnl/28c192b1f2a1fa1ae06b9df9646c1da5
 
 <doodle title="Deprecate strcoll()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -794,6 +846,9 @@ If accepted, using the <php>SORT_LOCALE_STRING</php> constant will emit a deprec
 Deprecated: Constant SORT_LOCALE_STRING is deprecated, use one of the Collator::*sort*() methods instead
 </blockquote>
 
+Impact analysis: Deprecate SORT_LOCALE_STRING: 17 occurrences
+Full details: https://gist.github.com/jrfnl/3ef53816ec959e53a7d86b6dbb1f900e
+
 <doodle title="Deprecate SORT_LOCALE_STRING flag for sort() functions?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -819,6 +874,9 @@ Note: For the same reason, it is also reasonable to deprecate soundex. However, 
   * [2]: https://packagist.org/packages/noodlesnz/double-metaphone
 
 The implementation is already done at: https://github.com/php/php-src/pull/21889
+
+Impact analysis: Deprecate metaphone(): 9 occurrences
+Full details: https://gist.github.com/jrfnl/cc0221a1de954b6c7fa8d26da3fbab28
 
 <doodle title="Deprecate Metaphone Function?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
@@ -980,6 +1038,9 @@ If accepted, calling the function will emit the following deprecation
 Deprecated: Function spl_classes() is deprecated since 8.6, use ReflectionExtension::getClassNames() instead.
 </blockquote>
 
+Impact analysis: Deprecate spl_classes(): 0 occurrences
+Full details: https://gist.github.com/jrfnl/8a0231930956a66e7c4f316dd44c515c
+
 <doodle title="Deprecate spl_classes()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -1021,13 +1082,16 @@ str_pad(dechex(spl_object_id($obj)), 16, '0', STR_PAD_LEFT) .
 sprintf(32, "%016x0000000000000000", spl_object_id($obj))
 </php>
 
-Accordingly, we propose to deprecate <php>spl_object_hash()</php>. If
-accepted, calling the method will emit the following deprecation:
+Accordingly, we propose to deprecate <php>spl_object_hash()</php>.
+If accepted, calling the method will emit the following deprecation:
 
 <blockquote>
 Deprecated: Function spl_object_hash() is deprecated since 8.6, consider
 using spl_object_id() instead.
 </blockquote>
+
+Impact analysis: Deprecate spl_object_hash(): 625 occurrences
+Full details: https://gist.github.com/jrfnl/6ff4e1316d58b98e15f82d1ce33a565d
 
    * [[https://www.php.net/spl-object-hash|spl_object_hash() manual page]]
    * [[https://github.com/php/php-src/pull/7010|Github discussion on the
@@ -1102,6 +1166,9 @@ If accepted, calling <php>new mysqli_stmt()</php> without the second argument wi
 Deprecated: Instantiation of mysqli_stmt without providing the $query parameter is deprecated
 </blockquote>
 
+Impact analysis: Deprecate mysqli_stmt_init() (scanned for procedural calls only): 0 occurrences
+Full details: https://gist.github.com/jrfnl/8dff0f35070a13ab4dd3d6e03acb6874
+
 <doodle title="Deprecate mysqli::stmt_init, mysqli_stmt_init, and mysqli_stmt::__construct without the second argument?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
    * Yes
    * No
@@ -1128,6 +1195,9 @@ If accepted, calling <php>mysqli_get_charset()</php> will emit a deprecation not
 <blockquote>
 Deprecated: Function mysqli_get_charset() is deprecated, did you mean mysqli_character_set_name()?
 </blockquote>
+
+Impact analysis: Deprecate mysqli_get_charset(): 0 occurrences
+Full details: https://gist.github.com/jrfnl/d3358fee835bd75ed25b23be46541a91
 
 The reason for this message is that <php>mysqli_get_charset</php> seems like a logical antonym to <php>mysqli_set_charset</php> and people wanting to know the name of currently selected character set should use <php>mysqli_character_set_name</php>
 
