@@ -1,0 +1,1182 @@
+====== PHP RFC: Deprecations for PHP 8.6 ======
+  * Date: 2025-10-12
+  * Authors:
+    * Gina Peter Banyard <girgias@php.net>
+    * Jordi Kroon <jordikroon@php.net>
+    * Weilin Du <weilindu@php.net>
+    * Tim Düsterhus <timwolla@php.net>
+    * Osama Aldemeery <aldemeery@gmail.com>
+    * Daniel Scherzer <daniel.e.scherzer@gmail.com>
+    * Sjoerd Langkemper <sjoerd-php@linuxonly.nl>
+    * Seifeddine Gmati <azjezz@carthage.software>
+    * Nick Sdot <php@nicksdot.dev>
+    * Muhammed Arshid <arshidkv12@gmail.com>
+  * Status: Under Discussion
+  * Implementation: 8.6
+    * TBD
+
+===== Introduction =====
+
+The RFC proposes to deprecate the listed functionality in PHP 8.6 and remove it in PHP 9 (except where otherwise noted).
+
+The following list provides a short overview of the functionality targeted for deprecation, while more detailed explanation is provided in the Proposal section:
+
+  * Deprecate the <php>list()</php> construct
+  * Deprecate returning from a <php>finally</php> block
+  * Deprecate changing by-reference return modifier via inheritance
+  * Deprecate using certain names as identifiers to reserve them as keywords
+    * Deprecate using "let" as an identifier
+    * Deprecate using "<php>namespace</php>" as a class constant or static property name
+    * Deprecate using "in", "out", and "inout" as identifiers
+    * Deprecate using "is" as an identifier
+    * Deprecate the possibility to name a function "readonly"
+    * Deprecate using "_" as a constant and compile time alias
+    * Deprecate using "_" as a function name and the <php>_()</php> function alias for <php>gettext()</php>
+  * Passing objects which are interpreted as arrays
+    * Passing objects for <php>$array</php> parameter of <php>array_walk()</php> and <php>array_walk_recursive()</php>
+    * Passing objects for <php>$options</php> parameter of <php>deflate_init()</php> and <php>inflate_init()</php>
+    * Passing objects as parameters to the ''zlib.inflate'' and ''zlib.deflate'' stream filters
+    * Passing objects as parameters to the ''bzip2.decompress'' and ''bzip2.compress'' stream filters
+    * Passing objects for <php>$vars</php> parameter of <php>mb_convert_variables()</php>
+    * Passing objects for <php>$data</php> parameter of <php>http_build_query()</php>
+  * Deprecate function aliases with non-canonical type name 
+    * Deprecate <php>is_double()</php>, an alias of <php>is_float()</php>
+    * Deprecate <php>is_integer()</php>, an alias of <php>is_int()</php>
+    * Deprecate <php>is_long()</php>, an alias of <php>is_int()</php>
+    * Deprecate <php>doubleval()</php>, an alias of <php>floatval()</php>
+  * Deprecate <php>define()</php> with $case_insensitive being specified
+  * Deprecate <php>is_subclass_of</php> with string when $allow_string is false
+  * Deprecate <php>is_a</php> with string when $allow_string is false
+  * Deprecate <php>strcoll()</php>
+  * Deprecate <php>SORT_LOCALE_STRING</php> flag for <php>sort()</php> functions
+  * Deprecate <php>metaphone</php> function
+  * Deprecate dechunk filter
+  * Deprecate <php>ReflectionProperty::setValue()</php> and <php>ReflectionProperty::setRawValue()</php> with wrong types
+  * Deprecate <php>ReflectionMethod::invoke()</php> and <php>ReflectionMethod::invokeArgs()</php> with objects for static methods
+  * Deprecate <php>ArrayIterator</php> methods that inherit <php>ArrayObject</php> implementation
+  * Deprecate <php>spl_classes()</php>
+  * Deprecate <php>spl_object_hash</php>
+  * Deprecate <php>SplFileObject</php> CSV methods
+  * Deprecate <php>mysqli::stmt_init()</php>
+  * Deprecate <php>mysqli_get_charset()</php>
+  * Deprecate passing a <php>$sessionhandler</php> object to <php>session_set_save_handler()</php> which does not contain the <php>create_sid()</php> and <php>validateId()</php> methods
+
+===== Proposal =====
+
+Each feature proposed for deprecation is voted separately and requires a 2/3 majority.
+All votes refer to deprecation in PHP 8.6 and removal in PHP 9 (except where otherwise noted).
+
+==== Deprecate the list() construct ====
+
+  * Author: Seifeddine Gmati <azjezz@carthage.software>
+
+The <php>list()</php> construct destructures an array into individual variables.
+It may appear only on the left-hand side of an assignment or as the target of a <php>foreach</php>:
+
+<PHP>
+list($a, $b) = [1, 2];
+
+foreach ($pairs as list($key, $value)) {
+    // ...
+}
+</PHP>
+
+Since PHP 7.1, the short syntax <php>[$a, $b]</php> does exactly the same thing in exactly the same positions,
+with identical semantics for nesting, skipped elements, and keyed destructuring:
+
+<PHP>
+[$a, $b] = [1, 2];
+
+foreach ($pairs as [$key, $value]) {
+    // ...
+}
+</PHP>
+
+The two forms are interchangeable. <php>list()</php> adds no capability the short syntax lacks; it is a longer spelling of the same operation,
+kept only for backward compatibility. Having two ways to write the same destructuring is a cost with no return: it is more for newcomers to learn,
+more for tooling to special-case, and a recurring source of "which one should I use" with no real answer.
+
+The name itself is misleading. Set next to <php>array("a" => $a, "b" => $b)</php>, the construct <php>list($a, $b)</php> reads as though it builds some kind of list value,
+a sibling of <php>array()</php>. It does no such thing. It constructs nothing; it pulls values out of an existing array and binds them to variables.
+The name implies creation where the operation is the exact opposite, which is precisely backwards for someone meeting it for the first time.
+
+<php>list()</php> also looks like a function call but is not one. It cannot be assigned to a variable, passed as a callable,
+or used anywhere other than the two assignment positions above. Despite this, it occupies the <php>list</php> keyword,
+which therefore cannot be used as a function name, or class-like name. Reclaiming it would free <php>list</php> for ordinary use,
+or leave it available should a future <php>list</php> type ever be proposed.
+
+This proposal adds a deprecation at compile time wherever the <php>list()</php> construct is used.
+The short array syntax is unaffected, runtime behaviour does not change, and every existing use can be rewritten mechanically by replacing <php>list(...)</php> with <php>[...]</php>.
+
+The goal is removal in the next major version, freeing the <php>list</php> keyword entirely.
+
+Migration is automatable. The entire transformation can be applied across a codebase with a single command:
+
+<code>
+ast-grep run --pattern 'list($$$ARGS)' --rewrite '[$$$ARGS]' --lang php -U
+</code>
+
+Other tools such as [[https://github.com/rectorphp/rector|Rector]] can perform the same migration.
+
+If accepted, use of the <php>list()</php> construct emits the following deprecation notice at compile time.
+
+<blockquote>
+Deprecated: The list() construct is deprecated, use [...] instead
+</blockquote>
+
+<doodle title="Deprecate the list() construct?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate returning from a finally block ====
+
+  * Author: Osama Aldemeery <aldemeery@gmail.com>
+
+When a <php>try</php> or <php>catch</php> block is exiting by throwing an exception or returning a value, a <php>return</php> inside the <php>finally</php> silently discards it. The exception is swallowed, or the return value is overwritten, and the function hands its caller a normal-looking result. Nothing records that a failure occurred. No error, no warning, no notice, no trace.
+
+<PHP>
+function getConfig(): array {
+    try {
+        return loadConfig(); // throws if the file is missing
+    } finally {
+        return []; // the exception is gone, the caller just gets []
+    }
+}
+</PHP>
+
+The silence is the problem. The failure does not merely change a result. It vanishes, and if it resurfaces at all it does so far from the <php>finally</php> and long after, as a wrong value, an empty result, or an action that quietly never happened, with nothing pointing back to its cause. A discarded exception is exactly the kind of failure a language should make visible rather than swallow without a word.
+
+A static scan of the ~5000 most-installed Composer packages found a <php>return</php> inside a <php>finally</php> in 12 places across 9 packages. Reading each one, 9 are deliberate or harmless, and in 3 the <php>try</php> can throw on a real path whose exception the <php>finally</php> <php>return</php> would discard.
+
+Returning from a <php>finally</php> is never the only way to express a result. The same outcome can always be written without it, so no capability is lost. Runtime behaviour does not change. The language raises nothing for this construct today, and this proposal adds a deprecation at compile time wherever a <php>finally</php> contains a <php>return</php>, so the pattern is caught while the code is being written, before it silently swallows an exception in production.
+
+If accepted, a <php>return</php> inside a <php>finally</php> block emits the following deprecation notice at compile time.
+
+<blockquote>
+Deprecated: Returning from a finally block is deprecated
+</blockquote>
+
+<doodle title="Deprecate returning from a finally block?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+
+==== Deprecate using certain names as identifiers to reserve them as keywords ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+We propose deprecating using certain names as identifiers, i.e. function, constant, class, interface, trait, or enum names, to reserve them as keywords for potential future PHP features.
+
+=== Deprecate using "let" as an identifier ===
+
+  * Author: Tim Düsterhus <timwolla@php.net>
+
+The motivation for this deprecation is to properly reserve this identifier as a potential keyword for PHP. It was previously proposed as part of the [[optin_block_scoping|let construct (Block Scoping)]] RFC, which was not accepted. Nevertheless <php>let</php> is the //obvious// keyword for block scoping and reserving it now allows a possible future block scoping RFC to use the keyword without a breaking change.
+
+The analysis performed at part of the [[optin_block_scoping|let construct (Block Scoping)]] RFC indicated an insignificant usage of "let" in the wild.
+
+If accepted, calling a class, interface, trait, enum, constant, or function "let" will emit a deprecation 
+
+<blockquote>
+Deprecated: Calling a {class|trait|interface|enum|constant|function} "let" is deprecated
+</blockquote>
+
+If accepted, using "let" as a value for the second argument of <php>class_alias()</php> (<php>$alias</php>) will emit a deprecation:
+
+<blockquote>
+Deprecated: class_alias: Passing "let" as value to argument #2 ($alias) is deprecated
+</blockquote>
+
+<doodle title="Deprecate using let as an identifier?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate using "namespace" as a class constant or static property name ===
+
+  * Author: Nick Sdot <php@nicksdot.dev>
+
+"''namespace''" is currently a semi-reserved keyword, which makes it allowed to be used as a class member name. The proposal is to deprecate the usage of <php>namespace</php> as a constant and static property name, to later promote it to a fully reserved keyword.
+
+<PHP>
+class Foo { 
+  const NAMESPACE = '';  // deprecated
+  static $namespace = ''; // deprecated
+}
+</PHP>
+
+The motivation is to reserve ''namespace'' for future syntax. In particular, it would allow a future ''::namespace'' pseudo-constant, analogous to ''::class'', for directory namespaces (eg. to replace stringy APIs like "''Order\\Domain\\Entities''" with ''\Order\Domain\Entities::namespace'' for better IDE support). Methods named "namespace", such as ''Route::namespace()'', are not affected.
+
+A search on GitHub yields ~120 matching files. Affected code can migrate by renaming the member to a name like ''NAMESPACE_NAME''.
+
+
+If accepted, declaring such member will emit a deprecation:
+
+<blockquote>
+Deprecated: Declaring {class|interface|trait|enum} {constant|static property} "namespace" is deprecated
+</blockquote>
+
+<doodle title="Deprecate using namespace as a class constant or static property name?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate using "in", "out", and "inout" as identifiers ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The motivation for this deprecation is to properly reserve those words as potential keywords for PHP.
+These keywords may form the basis of a better way to deal with references in PHP, namely regarding type consistency and mutability.
+These keywords may also be used as part of co/contra-variance indications for generic types; this observation comes from the secondary vote of the [[bound_erased_generic_types|"Bound-Erased Generic Types" RFC]] about what type of variance marker syntax should be adopted.
+
+If accepted, calling a class, interface, trait, enum, constant, or function "in", "out", or "inout" will emit a deprecation:
+
+<blockquote>
+Deprecated: Calling a {class|trait|interface|enum|constant|function} "{in|out|inout}" is deprecated
+</blockquote>
+
+If accepted, using "in", "out", or "inout" as a value for the second argument of <php>class_alias()</php> (<php>$alias</php>) will emit a deprecation:
+
+<blockquote>
+Deprecated: class_alias: Passing "{in|out|inout}" as value to argument #2 ($alias) is deprecated
+</blockquote>
+
+<doodle title="Deprecate using in, out, and inout as identifiers?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate using "is" as an identifier ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The motivation for this deprecation is to properly reserve this identifier for the [[pattern-matching|pattern matching RFC]].
+
+If accepted, calling a class, interface, trait, enum, constant, or function "is" will emit a deprecation 
+
+<blockquote>
+Deprecated: Calling a {class|trait|interface|enum|constant|function} "is" is deprecated
+</blockquote>
+
+If accepted, using "is" as a value for the second argument of <php>class_alias()</php> (<php>$alias</php>) will emit a deprecation:
+
+<blockquote>
+Deprecated: class_alias: Passing "is" as value to argument #2 ($alias) is deprecated
+</blockquote>
+
+If accepted, using "is" as an alias name in a use declaration will emit a compile time deprecation:
+
+<blockquote>
+Deprecated: using "is" as a class name is deprecated
+</blockquote>
+
+<doodle title="Deprecate using is as an identifier?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate the possibility to name a function "readonly" ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+<php>readonly</php> is nominally a reserved keyword for PHP. However, late in the development cycle of PHP 8.1 it was identified that WordPress has a function named "readonly"; as such we introduced a lexer "hack" to allow this. ((https://github.com/php/php-src/commit/76348f3378dbc0c92568380d23a8d75a777ae49c)) This needed to be changed with the introduction of DNF types. ((https://github.com/php/php-src/commit/08b75395838b4b42a41e3c70684fa6c6b113eee0))
+
+This is a rather odd situation of a keyword being allowed in a specific circumstance when no other keyword in PHP is able to do so.
+
+As such we propose deprecating using "readonly" as a function name.
+
+If accepted, calling a function "readonly" will emit a deprecation:
+
+<blockquote>
+Deprecated: Calling a function "readonly" is deprecated
+</blockquote>
+
+<doodle title="Deprecate the possibility to name a function readonly?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate using "_" as a constant and compile time alias ===
+
+  * Authors:
+    * Gina Peter Banyard <girgias@php.net>
+    * Tim Düsterhus <timwolla@php.net>
+
+Back in [[deprecations_php_8_4#deprecate_using_a_single_underscore_as_a_class_name|PHP 8.4 naming a class/interface/trait/enum "_" (single underscore) was deprecated]] so that it could potentially be used as a potential wildcard pattern for the [[pattern-matching|pattern matching RFC]].
+
+We propose to extend this deprecation to constants, so that this reserved identifier follows the same rule as most other identifiers in PHP.
+Moreover, in the initial deprecation we missed the fact that a compile time alias <php>use MyClass as _;</php> could be used to alias a class to the "_" name.
+
+If accepted, calling a constant "_" will emit a deprecation:
+
+<blockquote>
+Deprecated: Calling a constant "_" is deprecated
+</blockquote>
+
+If accepted, using "_" as an alias name in a use declaration will emit a compile time deprecation:
+
+<blockquote>
+Deprecated: using "_" as a class name is deprecated
+</blockquote>
+
+<doodle title="Deprecate using _ as a constant and compile time alias?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate using "_" as a function name and the _() function alias for gettext() ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The primary motivation for this deprecation is to make "_" a reserved keyword, as indicated by one of the previous deprecation proposals.
+To match the semantics of other keywords in PHP this means deprecating the use of "_" as a function name.
+However, the gettext extension provides a function named "_" and to be fully coherent it would need to also be deprecated.
+Luckily, the <php>_()</php> function is an alias for the <php>gettext()</php> function and both have existed since PHP 4.
+Therefore, we deem the impact of deprecating this function alias to be relatively low as the function calls can be renamed on virtually any PHP codebase in existence with various PHP userland or system tools.
+
+If accepted, calling a function "_" will emit a deprecation:
+
+<blockquote>
+Deprecated: Calling a function "_" is deprecated
+</blockquote>
+
+If accepted, calling the <php>_()</php> function will emit the following deprecation:
+
+<blockquote>
+Deprecated: The _() function is deprecated, use gettext() instead
+</blockquote>
+
+<doodle title="Deprecate using _ as a function name and the _() function alias for gettext()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Passing objects which are interpreted as arrays ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+A limited amount of PHP functions and features permit passing an object rather than an array and have it be interpreted as an array of the visible properties.
+This is done via the ''HASH_OF'' internal macro, the ''A'' and ''H'' ZPP specifiers, or one of the ''Z_PARAM_ARRAY_OR_OBJECT*'' fast ZPP macros.
+
+Current functions and features utilising this capability which aren't already deprecated are:
+
+  * <php>array_walk()</php>
+  * <php>array_walk_recursive()</php>
+  * <php>deflate_init()</php>
+  * <php>inflate_init()</php>
+  * <php>mb_convert_variables()</php>
+  * <php>http_build_query()</php> via the internal ''php_url_encode_hash_ex()'' C API
+  * The ''zlib.inflate'' stream filter
+  * The ''zlib.deflate'' stream filter
+  * The ''bzip2.decompress'' stream filter
+  * The ''bzip2.compress'' stream filter
+
+For nearly all of these cases, instead of passing an object one can simply call <php>get_object_vars()</php> on the object prior to passing it to the function/stream context.
+
+There are a few motivations for removing this ability from the engine.
+Primarily it has to do with semantics; modifying such a HashTable (the internal representation of an array) violates readonly semantics, and can corrupt enum cases.
+However, even if not modifying, care must be taken when dealing with HashTables resulting from objects, as they may include indirect zvals which refer to properties.
+We have had multiple bugs due to the lack of handling indirect properties, partly due to lack of testing.
+Finally, the ability to pass objects to a small number of functions and features seems to rarely be known about.
+
+=== Passing objects for $array parameter of array_walk() and array_walk_recursive() ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+Other than the reasons previously explained as to why it would be beneficial to deprecate this behaviour,
+<php>array_walk_recursive()</php> will not recursively walk through objects, only arrays.
+As such an instance of a class:
+<PHP>
+class Foo {
+    public array $array;
+    public Foo $innerFoo;
+    public string $str;
+}
+</PHP>
+will **not** walk through the properties of the <php>$innerFoo</php> object.
+
+As explained previously, if the callback provided takes the argument by reference, then it is possible to modify the value and violate ''readonly'' semantics.
+
+Therefore we propose to deprecate passing objects for the $array parameter of <php>array_walk()</php> and <php>array_walk_recursive()</php>
+
+If accepted, calling <php>array_walk()</php> or <php>array_walk_recursive()</php> with an object will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for argument #1 $array to array_walk{_recursive}() is deprecated, call get_object_vars() first instead
+</blockquote>
+
+<doodle title="Passing objects for $array parameter of array_walk() and array_walk_recursive()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Passing objects for $options parameter of deflate_init() and inflate_init() ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The motivation has been detailed above, and this is a relatively unknown feature.
+Therefore, we propose to deprecate passing an object for the <php>$option</php> argument to <php>inflate_init()</php> and <php>deflate_init()</php>.
+
+If accepted, calling <php>inflate_init()</php> or <php>deflate_init()</php> with an object will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for argument #2 $option to {in|de}flate_init() is deprecated, call get_object_vars() first instead
+</blockquote>
+
+<doodle title="Passing objects for $options parameter of deflate_init() and inflate_init()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Passing objects as parameters to the ''zlib.inflate'' and ''zlib.deflate'' stream filters ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+Stream filter parameters can be set via the <php>stream_filter_prepend()</php> or <php>stream_filter_append()</php> and are validated in the filter creation factory method.
+However we cannot prevent passing objects to <php>stream_filter_prepend()</php> or <php>stream_filter_append()</php> as a user stream filter may expect an object as a parameter.
+Therefore we propose to check in the ''php_zlib_filter_create()'' C function that the filter parameters, if provided, are of type array, or for ''zlib.deflate'' it may also be of type int.
+Especially as [[https://www.php.net/manual/en/filters.compression.php|the PHP documentation only mentions the possibility to pass the parameters as an associative array]].
+
+If accepted, attempting to set an object as filter parameters for the ''zlib.inflate'' and ''zlib.deflate'' stream filters will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for filter parameters for zlib.{de|in}flate is deprecated, call get_object_vars() first instead
+</blockquote>
+
+<doodle title="Passing objects as parameters to the zlib.inflate and zlib.deflate stream filters?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Passing objects as parameters to the ''bzip2.decompress'' and ''bzip2.compress'' stream filters ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+Stream filter parameters can be set via the <php>stream_filter_prepend()</php> or <php>stream_filter_append()</php> and are validated in the filter creation factory method.
+However we cannot prevent passing objects to <php>stream_filter_prepend()</php> or <php>stream_filter_append()</php> as a user stream filter may expect an object as a parameter.
+Therefore we propose to check in the ''php_bz2_filter_create()'' C function that the filter parameters, if provided, are of type array.
+Especially as [[https://www.php.net/manual/en/filters.compression.php|the PHP documentation only mentions the possibility to pass the parameters as an associative array]].
+
+If accepted, attempting to set an object as filter parameters for the ''bzip2.decompress'' and ''bzip2.compress'' stream filters will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for filter parameters for bzip2.{de}compress is deprecated, call get_object_vars() first instead
+</blockquote>
+
+<doodle title="Passing objects as parameters to the bzip2.decompress and bzip2.compress stream filters?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Passing objects for $vars parameter of mb_convert_variables() ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The motivation has been detailed above, and this is a relatively unknown feature.
+Therefore, we propose to deprecate passing an object for the <php>$vars</php> argument to <php>mb_convert_variables()</php>.
+Moreover, this function is extremely weird in that it takes the variable by reference to modify it in-place.
+The same behaviour can be achieved using the <php>mb_convert_encoding()</php> function in a cleaner and more intuitive way, as it also permits arrays that are converted recursively.
+
+If accepted, calling <php>mb_convert_variables()</php> with an object will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for argument #3 $vars to mb_convert_variables() is deprecated, call get_object_vars() first instead
+</blockquote>
+
+As future scope it may be worthwhile to deprecate this function altogether in favour of <php>mb_convert_encoding()</php>.
+
+<doodle title="Passing objects for $vars parameter of mb_convert_variables()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Passing objects for $data parameter of http_build_query() ===
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The motivation has been detailed above, however in this case the feature is somewhat known and well documented in the manual.
+Thus it might be the most controversial deprecation of the lot.
+Ideally the [[rfc:query_params|Query Params RFC]] would have been finalised for PHP 8.6 as it would be a great alternative to this function.
+
+However, the fact objects are treated like arrays has caused confusion and bug reports, namely regarding <php>Stringable</php> objects, as users expect them to get cast to a string **rather** than being used as an array. ((https://bugs.php.net/bug.php?id=66966))((https://github.com/php/php-src/issues/10229))
+
+While the argument that object properties satisfy a key-value relationship (which is what this function cares about) and thus are perfectly suitable for this case, the confusion around this behaviour, the impossibility to support stringable objects in a non BC-breaking manner, and the rarity of the ability to use objects as an array we propose to deprecate this behaviour in favour of calling <php>get_object_vars()</php> (possibly recursively) on the objects and pass an associative array instead.
+
+Objects encountered while traversing will also emit a deprecation notice prompting users to pre-process the array to use <php>get_object_vars()</php> on such values. This can be achieved with the following function:
+
+<PHP>
+function convert_obj_to_arr_rec(mixed $v)
+{
+    if (is_array($v)) {
+        return array_map(convert_obj_to_arr_rec(...), $v);
+    } else if (is_object($v)) {
+        return array_map(convert_obj_to_arr_rec(...), get_object_vars($v));
+    }
+    return $v;
+}
+</PHP>
+
+If accepted, calling <php>http_build_query()</php> with an object will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Passing an object for argument #1 $data to http_build_query() is deprecated, call get_object_vars() first instead
+</blockquote>
+
+And if an object is encountered during traversal the following deprecatioin will be emitted:
+<blockquote>
+Deprecated: object values within argument #1 $data to http_build_query() being interpreted as arrays is deprecated, instead the $data argument should be preprocessed with get_object_vars()
+</blockquote>
+
+As a future scope, we may want to mark the ''php_url_encode_hash_ex()'' C API as ''static'' instead of exposing it, as a SourceGraph query shows basically no usage. ((https://sourcegraph.com/search?q=context:global+php_url_encode_hash_ex+-f:standard/http.c+-f:standard/php_http.h&patternType=keyword&sm=0))
+
+<doodle title="Passing objects for $data parameter of http_build_query()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate function aliases with non-canonical type name ====
+
+  * Author: Jordi Kroon <jordikroon@php.net>
+
+Following the [[rfc: deprecations_php_8_5#deprecate_non-standard_cast_names|deprecation of non-standard cast names in PHP 8.5]], it is consistent to consider deprecating legacy aliases which preserve the same non-canonical type terminology.
+
+The following proposals aim to deprecate using "integer" or "long" as aliases for the <php>int</php> type and using "double" as an alias for the <php>float</php> type.
+
+These names originate from historical internal naming and platform-specific integer sizing, but it no longer communicates anything useful to userland code. Keeping those aliases offers no functional value and keeps outdated terminology alive.
+
+=== Deprecate is_double() ===
+
+  * Author: Jordi Kroon <jordikroon@php.net>
+
+<php>is_double()</php> is a legacy alias of <php> is_float()</php>.
+Modern PHP presents the scalar type as <php>float</php>, and the canonical predicate is <php>is_float()</php>.
+
+This proposal deprecates <php>is_double()</php> and recommends using <php>is_float()</php> instead.
+
+<PHP>
+if (is_double($value)) {
+    // ...
+}
+// To:
+if (is_float($value)) {
+    // ...
+}
+</PHP>
+
+If accepted, calling <php>is_double()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Function is_double() is deprecated, use is_float() instead
+</blockquote>
+
+<doodle title="Deprecate is_double()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate is_integer() ===
+
+  * Author: Jordi Kroon <jordikroon@php.net>
+
+<php>is_integer()</php> is a legacy alias of <php>is_int()</php>.
+Modern PHP presents the scalar type as <php>int</php>, and the canonical predicate is <php>is_int()</php>.
+
+This proposal deprecates <php>is_integer()</php> and recommends using <php>is_int()</php> instead.
+
+<PHP>
+if (is_integer($value)) {
+    // ...
+}
+// To:
+if (is_int($value)) {
+    // ...
+}
+</PHP>
+
+If accepted, calling <php>is_integer()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Function is_integer() is deprecated, use is_int() instead
+</blockquote>
+
+<doodle title="Deprecate is_integer()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate is_long() ===
+
+  * Author: Jordi Kroon <jordikroon@php.net>
+
+<php>is_long()</php> is a legacy alias of <php>is_int()</php>.
+Modern PHP presents the scalar type as <php>int</php>, and the canonical predicate is <php>is_int()</php>.
+
+This proposal deprecates <php>is_long()</php> and recommends using <php>is_int()</php> instead.
+
+<PHP>
+if (is_long($value)) {
+    // ...
+}
+// To:
+if (is_int($value)) {
+    // ...
+}
+</PHP>
+
+If accepted, calling <php>is_long()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Function is_long() is deprecated, use is_int() instead
+</blockquote>
+
+<doodle title="Deprecate is_long()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+=== Deprecate doubleval() ===
+
+  * Author: Jordi Kroon <jordikroon@php.net>
+
+<php>doubleval()</php> is a legacy alias of <php>floatval()</php>. Since <php>floatval()</php> is the canonical function name and matches the scalar type name <php>float</php>, keeping <php>doubleval()</php> provides no distinct behavior and only increases the number of ways to express the same conversion.
+
+This proposal deprecates <php>doubleval()</php> and recommends using <php>floatval()</php> instead.
+
+<PHP>
+$number = doubleval($value);
+// To:
+$number = floatval($value);
+</PHP>
+
+If accepted, calling <php>doubleval()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Function doubleval() is deprecated, use floatval() instead
+</blockquote>
+
+<doodle title="Deprecate doubleval()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate define() with $case_insensitive being specified ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+In PHP 7.3, case-insensitive constants were deprecated, see [[rfc:case_insensitive_constant_deprecation|PHP RFC: Deprecate and Remove Case-Insensitive Constants]]. The implementation of the deprecation included <php>E_DEPRECATED</php> alerts when trying to define case insensitive constants.
+
+However, when support was removed in PHP 8.0, the deprecation message was replaced with a <php>E_WARNING</php> rather than triggering an error. We propose to convert the warning to an error in PHP 9.0. In PHP 8.6 and until PHP 9.0, the <php>E_WARNING</php> code level will be kept (since warnings are considered stronger than deprecations) but the message will be updated to indicate that it will be upgraded to throwing an error in the future.
+
+If accepted, the message will be:
+
+<blockquote>
+Warning: define(): Argument #3 ($case_insensitive) is ignored since declaration of case-insensitive constants is no longer supported, this will be an error in PHP 9.0.
+</blockquote>
+
+To avoid the confusing case of a parameter still existing but only being allowed to be false, we also propose to deprecate explicitly passing in the value false (until 9.0) at which point the value can be removed entirely. If false is manually specified, a new <php>E_DEPRECATION</php> will be emitted:
+
+<blockquote>
+Deprecated: Argument #3 ($case_insensitive) is ignored and treated as false since declaration of case-insensitive constants is no longer supported, passing the argument explicitly is unnecessary.
+</blockquote>
+
+Since the default has always been that the value is false, there are not backwards compatibility concerns about callers needing to provide false on previous versions.
+
+<doodle title="Deprecate define() with $case_insensitive being specified?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate is_subclass_of with string when $allow_string is false ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+<php>is_subclass_of</php> is used to check if an object or class name is a subclass of some other named class/interface. The first parameter can be either an object to check, or the name of a class. The third parameter, <php>$allow_string</php>, controls whether the first parameter can be a string. The reason this is useful is that when set to false, strings will not trigger autoloading. **However**, if a string is given when <php>$allow_string</php> is false, the function will always return false, even if the class does not need to be autoloaded.
+
+If a developer has specified that strings should not be allowed (the default is that they are allowed), then passing strings indicates a bug. We propose to deprecate providing a string to the first parameter if strings are not allowed. This will be bumped to an error in PHP 9.0.
+
+If accepted, calling is_subclass_of with a string but strings not being allowed will emit the following deprecation
+
+<blockquote>
+Deprecated: Calling is_subclass_of() with a string but with $allow_string = false is deprecated, if the class should not be autoloaded check class_exists() and then call is_subclass_of() with $allow_string = true if the class is already loaded.
+</blockquote>
+
+<doodle title="Deprecate is_subclass_of with string when $allow_string is false?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate is_a with string when $allow_string is false ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+<php>is_a</php> is used to check if an object or class name is an instance of some other named class/interface. The first parameter can be either an object to check, or the name of a class. The third parameter, <php>$allow_string</php>, controls whether the first parameter can be a string. The reason this is useful is that when set to false, strings will not trigger autoloading. **However**, if a string is given when <php>$allow_string</php> is false, the function will always return false, even if the class does not need to be autoloaded.
+
+If a developer has specified that strings should not be allowed (the default is that they are allowed), then passing strings indicates a bug. We propose to deprecate providing a string to the first parameter if strings are not allowed. This will be bumped to an error in PHP 9.0.
+
+If accepted, calling is_subclass_of with a string but strings not being allowed will emit the following deprecation
+
+<blockquote>
+Deprecated: Calling is_a() with a string but with $allow_string = false is deprecated, if the class should not be autoloaded check class_exists() and then call is_a() with $allow_string = true if the class is already loaded.
+</blockquote>
+
+<doodle title="Deprecate is_a with string when $allow_string is false?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate strcoll() ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+The <php>strcoll()</php> function permits comparing two strings depending on the current ''LC_COLLATE'' setting set via <php>setlocale()</php>.
+Because <php>setlocale()</php> relies on global state that can be set by any application/library running on the system it is generally discouraged to rely on it. Moreover, some locales may not necessarily properly implement the collation rules to sort strings in different natural languages/locales as can be seen by a [[https://www.php.net/manual/en/function.strcoll.php#124090|user note]] on the <php>strcoll()</php> documentation from 2019.
+
+This function is also not binary safe, meaning if the string contains a null byte, the string will be truncated and discard anything past the null byte. While this shouldn't happen in practice, all other string comparison functions //are// binary safe.
+
+Finally, the intl extension provides a direct replacement which is more accurate and has up-to-date sorting rules via the <php>Collator::compare()</php> method.
+
+Therefore, we propose to deprecate the <php>strcoll()</php> function and recommand using <php>Collator::compare()</php> instead.
+
+If accepted, calling <php>strcoll()</php> will emit a deprecation notice: 
+
+<blockquote>
+Deprecated: Function strcoll() is deprecated, use Collator::compare() instead
+</blockquote>
+
+<doodle title="Deprecate strcoll()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate SORT_LOCALE_STRING flag for sort() functions ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+This flag sorts an array using the <php>strcoll()</php> function.
+The same problems that <php>strcoll()</php> has also apply to this flag: relying on global state, not binary safe, may sort incorrectly.
+And like <php>strcoll()</php> it has alternatives provided by the intl extension, which are:
+ 
+  * <php>Collator::sort()</php>
+  * <php>Collator::asort()</php>
+  * <php>Collator::sort()</php>
+  * <php>Collator::sortWithSortKeys()</php>
+
+As such, we propose deprecating the <php>SORT_LOCALE_STRING</php> constant in favour of one of the listed Collator methods.
+
+If accepted, using the <php>SORT_LOCALE_STRING</php> constant will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Constant SORT_LOCALE_STRING is deprecated, use one of the Collator::*sort*() methods instead
+</blockquote>
+
+<doodle title="Deprecate SORT_LOCALE_STRING flag for sort() functions?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate Metaphone Function ====
+
+  * Author: Weilin Du <weilindu@php.net>
+
+The <php>metaphone()</php> function calculates the metaphone key of a string. The original Metaphone algorithm was published in 1990. However, it has significant limitations:
+
+  * It is strictly limited to English pronunciation rules.
+  * It has been superseded by more accurate algorithms, namely Double Metaphone (1999) and Metaphone 3 (2009).
+
+Currently, PHP core maintains the oldest and least accurate version of this algorithm in C. Since phonetic algorithms are language-specific and frequently updated, they are better suited for userland implementation. There are already robust and actively maintained userland libraries available via Composer that implement Double Metaphone and Metaphone 3. [1][2]
+
+Maintaining this legacy function in the core provides little value to modern PHP applications, and therefore we propose to deprecate <php>metaphone()</php> in PHP 8.6.
+
+Note: For the same reason, it is also reasonable to deprecate soundex. However, soundex is widely supported by SQL databases so its deprecation might cause a bigger impact.
+
+  * [1]: https://packagist.org/packages/carloswph/linguistics
+  * [2]: https://packagist.org/packages/noodlesnz/double-metaphone
+
+The implementation is already done at: https://github.com/php/php-src/pull/21889
+
+<doodle title="Deprecate Metaphone Function?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate dechunk filter ====
+
+  * Author: Sjoerd Langkemper <sjoerd-php@linuxonly.nl>
+
+The ''dechunk'' stream filter is an undocumented feature in PHP designed to decode HTTP chunked transfer encoding. While it is utilized internally by PHP's HTTP stream wrapper, its exposure to userland (particularly through [[https://www.php.net/manual/en/wrappers.php.php#wrappers.php.filter|''php://filter'']]) has become a notorious vector for security exploits. 
+
+This proposal seeks to deprecate the ''dechunk'' filter for userland usage in PHP 8.6 to eliminate a high-risk attack surface.
+
+The ''dechunk'' filter is heavily abused in [[https://www.synacktiv.com/publications/php-filter-chains-file-read-from-error-based-oracle|filter chain attacks]] to create error-based side-channel oracles. Because it interprets strings based on whether they start with a valid hexadecimal character, attackers use it to exfiltrate local files blindly. The filter is undocumented in the official PHP manual. Furthermore, its implementation is historically loose, skipping non-hex characters arbitrarily to find chunk extensions. HTTP chunk decoding is easy to implement in userland PHP for the occasions it is required outside of standard HTTP clients.
+
+Being undocumented puts it in a limbo state of being a filter that is available but not fully supported. Deprecating it would solve this.
+
+This proposal proposes to fully deprecate the dechunk filter. There was some [[https://news-web.php.net/php.internals/131537|discussion]] on the mailing list to deprecate it only for use in %%php://filter%%, but still allow use in ''stream_filter_append''. This would keep the limbo state of a partially supported function, and increase the inconsistency in that some filters can be used in some contexts but not in others.
+
+While the filter is largely unknown to everyday developers, it does have existing usage:
+  * PHP's HTTP stream wrapper relies on this filter internally when handling ''Transfer-Encoding: chunked''. This will remain as-is and will not be deprecated.
+  * Some userland libraries explicitly invoke it via stream filter functions, such as [[https://github.com/symfony/symfony/blob/dce1b899ab0c0e4cef9159c083ef535387a8db12/src/Symfony/Component/HttpClient/HttpClientTrait.php#L514|Symfony's HttpClient]], [[https://github.com/php-http/message/blob/1.x/src/Encoding/ChunkStream.php#L19|php-http/message DechunkStream]]. These will need an alternative, such as decoding it using code written in PHP.
+
+There is currently no clear upgrade path with built-in PHP functions. There is no PHP function that does chunked message decoding. Libraries would need to implement the decoding in PHP. If they register a filter that does the decoding, it is possible that filter can also be used in filter chain attacks, just like the native dechunk filter.
+
+An alternative upgrade path is to depend on curl or URL fopen wrappers to perform HTTP requests, instead of decoding responses in PHP.
+
+The proposal is to deprecate the filter entirely for all userland calls (both ''%%php://filter%%'' and ''stream_filter_append()''), keeping it strictly as an unexposed internal mechanism for the HTTP stream wrapper.
+
+<blockquote>
+Deprecated: The "dechunk" stream filter is deprecated and will be removed in a future version of PHP.
+</blockquote>
+
+References:
+
+  * [[https://news-web.php.net/php.internals/131492|Discussion thread]]
+  * [[https://github.com/php/php-src/pull/22396|Implementation proposal]]
+  * Examples of use of dechunk in attacks:
+    * [[https://www.synacktiv.com/publications/php-filter-chains-file-read-from-error-based-oracle|PHP filter chains: file read from error-based oracle]]
+    * [[https://phrack.org/issues/72/5|The Art of PHP - My CTF Journey and Untold Stories!]]
+    * [[https://blog.lexfo.fr/iconv-cve-2024-2961-p1.html|Iconv, set the charset to RCE: Exploiting the glibc to hack the PHP engine]]
+  * Sourcegraph:
+    * [[https://sourcegraph.com/search?q=context:global+lang:php+/stream_filter_%28append%7Cprepend%29%5Cs*%5C%28%5Cs*%5B%5E%2C%5D%2B%2C%5Cs*%5B%27%22%5Ddechunk%5B%27%22%5D/&patternType=regexp&sm=0|stream_filter_(append|prepend)]]
+    * [[https://sourcegraph.com/search?q=context:global+lang:php+/php:%5C/%5C/filter.*dechunk/i&patternType=regexp&sm=0|php://filter...dechunk]]
+    * [[https://sourcegraph.com/search?q=context:global+lang:php+php://filter/read%3Ddechunk&patternType=keyword&sm=0|php://filter/read=dechunk]]
+
+<doodle title="Deprecate dechunk filter?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate ReflectionProperty::setValue() and ReflectionProperty::setRawValue() with wrong types ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+ReflectionProperty methods are used to interact with the representation of a property on a class. For example, <php>ReflectionProperty::getValue()</php> can only be called with an object that is either an instance of the target class, or a subclass thereof (i.e. any object that actually has the property).
+
+However, <php>ReflectionProperty::setValue()</php> and <php>ReflectionProperty::setRawValue()</php> do not validate what type of object they are given. For example, the following code works fine:
+
+<PHP>
+<?php
+
+class Foo {
+    private mixed $value;
+}
+
+#[AllowDynamicProperties]
+class Bar {}
+
+$reflection = new ReflectionProperty(Foo::class, 'value');
+$obj = new Bar();
+$reflection->setValue($obj, true);
+
+var_dump($obj);
+</PHP>
+
+this sets a new property named "value" on the instance of the Bar class, even though the Bar class is entirely unrelated to the Foo class.  If the property does not already exist on the target object, it is no better than using a normal assignment; if it does already exist on the target object, it will be set, but it is still conceptually wrong because despite the reflection being about "a Foo::class property named $value" the property set will be unrelated to the Foo class.
+
+This lack of validation differs from other ReflectionProperty methods, which generally throw exceptions when given an object that is not an instance of the class the property was declared in, e.g. getValue(), getRawValue(), isInitialized(), isReadable(), and isWritable().
+
+Accordingly, we propose to emit deprecation warnings when <php>ReflectionProperty::setValue()</php> and <php>ReflectionProperty::setRawValue()</php> are used with objects that are not instances of the class that the property corresponds to. Doing so will emit a deprecation warning, similar to:
+
+<blockquote>
+Deprecated: Calling ReflectionProperty::setValue() with a given object that is not an instance of the class this property was declared in is deprecated.
+</blockquote>
+
+with the appropriate adjustment for <php>ReflectionProperty::setRawValue()</php>.
+
+<doodle title="Deprecate ReflectionProperty::setValue() and ReflectionProperty::setRawValue() with wrong types?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate ReflectionMethod::invoke() and ReflectionMethod::invokeArgs() with objects for static methods ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+<php>ReflectionMethod::invoke()</php> (and <php>ReflectionMethod::invokeArgs()</php>) are used to invoke a method even if it is not normally accessible to the calling scope due to visibility restrictions. They both accept as the first parameter an optional object. When invoking a non-static method, that object is required, and is used as the value of <php>$this</php> for the method call. However, for static methods, the parameter is ignored entirely, even when provided (since static methods do not have a <php>$this</php> context).
+
+When invoking static methods, the provided object is not validated in any way - it can be //any// object (or null). It can be an instance of an entirely different class; for non-static methods, this would trigger an exception, but for static methods it is silently ignored.
+
+Rather than adding validation for the object being a valid instance of the method's class, given that the object is entirely unused we propose to deprecate passing any object to <php>ReflectionMethod::invoke()</php> and <php>ReflectionMethod::invokeArgs()</php> when invoking static methods.
+
+The deprecation warning would be similar to:
+
+<blockquote>
+Deprecated: ReflectionMethod::invoke() for a static method does not need an object parameter.
+</blockquote>
+
+with the appropriate adjustment for <php>ReflectionMethod::invokeArgs()</php>.
+
+<doodle title="Deprecate ReflectionMethod::invoke() and ReflectionMethod::invokeArgs() with objects for static methods?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate ArrayIterator methods that inherit ArrayObject implementation ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+Various <php>ArrayIterator</php> methods only exist because for a long time it shared a common implementation with <php>ArrayObject</php>.
+Most of these methods do not make much sense, and prevent optimizing the implementation of <php>ArrayIterator</php>.
+
+We propose deprecating the following methods:
+
+  * <php>ArrayIterator::getFlags()</php>
+  * <php>ArrayIterator::setFlags()</php>
+  * <php>ArrayIterator::asort()</php>
+  * <php>ArrayIterator::ksort()</php>
+  * <php>ArrayIterator::uasort()</php>
+  * <php>ArrayIterator::uksort()</php>
+  * <php>ArrayIterator::natsort()</php>
+  * <php>ArrayIterator::natcasesort()</php>
+  * <php>ArrayIterator::unserialize()</php>
+  * <php>ArrayIterator::serialize()</php>
+
+Those methods would **NOT** be deprecated from <php>ArrayObject</php>.
+
+<doodle title="Deprecate ArrayIterator methods that inherit ArrayObject implementation?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate spl_classes() ====
+
+  * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+
+This function returns a list of all classes and interfaces that are part of the SPL extension. Since 2008, the Reflection extension has always been available, and using that extension should be preferred over this function that no other extensions expose. Use <php>ReflectionExtension::getClassNames()</php> instead.
+
+If accepted, calling the function will emit the following deprecation
+
+<blockquote>
+Deprecated: Function spl_classes() is deprecated since 8.6, use ReflectionExtension::getClassNames() instead.
+</blockquote>
+
+<doodle title="Deprecate spl_classes()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate spl_object_hash() ====
+
+   * Author: Daniel Scherzer <daniel.e.scherzer@gmail.com>
+   * Author: Morgan <weedpacket@varteg.nz>
+
+The <php>spl_object_hash()</php> function returns a unique identifier
+for an object. However, the "hash" part is a bit of a misnomer since it
+is not based on the contents of an object. Since PHP 7.2,
+<php>spl_object_id()</php> has been available that also returns a unique
+id, but as an integer and with a clearer function name.
+
+Since PHP 8.1, the semantic content from <php>spl_object_hash()</php>
+and <php>spl_object_id()</php> has been exactly the same; the former is
+merely a reformatted representation of the latter.
+
+The <php>spl_object_hash()</php> manual page observes that when
+comparing hashes it is important to use strict equality because, for
+example, ''"00000000000000e70000000000000000" ==
+"00000000000000e60000000000000000"'' evaluates to <php>true</php>: both
+are interpreted as numeric strings (representing floats equalling 0.0).
+This extends to other comparisons (e.g., <php>switch</php>,
+<php>in_array()</php>). (Another mitigation would be to prepend a
+non-numeric prefix.)
+
+If you //need// an identifier in the format that
+<php>spl_object_hash()</php> returns, code such as the following two
+examples can be written:
+
+<php>
+str_pad(dechex(spl_object_id($obj)), 16, '0', STR_PAD_LEFT) .
+'0000000000000000'
+
+sprintf(32, "%016x0000000000000000", spl_object_id($obj))
+</php>
+
+Accordingly, we propose to deprecate <php>spl_object_hash()</php>. If
+accepted, calling the method will emit the following deprecation:
+
+<blockquote>
+Deprecated: Function spl_object_hash() is deprecated since 8.6, consider
+using spl_object_id() instead.
+</blockquote>
+
+   * [[https://www.php.net/spl-object-hash|spl_object_hash() manual page]]
+   * [[https://github.com/php/php-src/pull/7010|Github discussion on the
+current hash format]]
+
+<doodle title="Deprecate spl_object_hash()?" voteType="single"
+closed="true" closeon="2026-01-01T15:30:00Z">
+    * Yes
+    * No
+    * Abstain
+</doodle>
+
+==== Deprecate SplFileObject CSV methods ====
+
+* Author: Muhammed Arshid <arshidkv12@gmail.com>
+
+The following methods of <php>SplFileObject</php> are proposed for deprecation:
+
+* <php>SplFileObject::fgetcsv()</php>
+* <php>SplFileObject::fputcsv()</php>
+* <php>SplFileObject::setCsvControl()</php>
+* <php>SplFileObject::getCsvControl()</php>
+
+These APIs have become increasingly difficult to maintain due to historical design issues and inconsistencies.
+The introduction of named arguments has further exposed problems in the API design and behavior.
+
+CSV processing functionality does not naturally belong in <php>SplFileObject</php>, and future work would be better served by a dedicated CSV extension providing a cleaner and more maintainable API.
+
+<doodle title="Deprecate SplFileObject CSV methods?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate mysqli::stmt_init ====
+
+  * Author: Kamil Tekiela
+
+This function creates an empty <php>mysqli_stmt</php> object that still needs to be prepared before use. There is no justified reason for this function to exist. It is the source of many ways in which mysqli objects can be left in an inconsistent state. It looks like it is only used in PHP unit tests. It's not used in any popular open-source project. Since this function doesn't provide any tangible value and leads to confusing code, it should be removed to reduce language complexity. 
+
+<PHP>
+$stmt = $mysqli->stmt_init();
+$stmt->prepare($sql);
+// To:
+$stmt = $mysqli->prepare($sql);
+</PHP>
+
+If accepted, calling <php>mysqli::stmt_init()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Method mysqli::stmt_init() is deprecated, use mysqli::prepare() instead
+</blockquote>
+
+The procedural style function <php>mysqli_stmt_init()</php> will also be deprecated:
+
+<blockquote>
+Deprecated: Function mysqli_stmt_init() is deprecated, use mysqli_prepare() instead
+</blockquote>
+
+An alternative and almost unknown way of calling this function is through the constructor, which is equally useless. This proposal includes the deprecation of this feature, i.e. calling <php>mysqli_stmt::__construct</php> without the second argument. 
+
+<PHP>
+$stmt = new mysqli_stmt($mysqli);
+$stmt->prepare($sql);
+// To:
+$stmt = new mysqli_stmt($mysqli, $sql);
+</PHP>
+
+If accepted, calling <php>new mysqli_stmt()</php> without the second argument will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Instantiation of mysqli_stmt without providing the $query parameter is deprecated
+</blockquote>
+
+<doodle title="Deprecate mysqli::stmt_init, mysqli_stmt_init, and mysqli_stmt::__construct without the second argument?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate mysqli_get_charset() ====
+
+  * Author: Kamil Tekiela
+
+This function can be used to retrieve internal implementation details of the currently selected character set. It was able to provide more meaningful values when mysqli was compiled against libmysql, but since PHP 8.2 that's no longer the case. The values reported are:
+
+  * Character set name. The same as is returned by <php>mysqli_character_set_name()</php>
+  * Default collation name for that charset as defined by mysqlnd, not by the server. As this information doesn't correspond to the true values defined by the server it is of no use to anyone.
+  * Directory from which the charset information was imported. Used only with libmysql for dynamically loaded character sets. In mysqlnd it's an empty string.
+  * Minimum and maximum character length of the character set. This is the only truly useful and correct information provided by this function, but it is still an implementation detail and in my opinion, not something that a PHP user would ever need to know. 
+  * Collation ID as defined by mysqlnd. It's just a number. It cannot be used for anything as it's not guaranteed that it's the same as defined in MySQL/MariaDB. As of PHP 8.6, it is set to 0 in all cases. Even in libmysql it's no longer used, other than for finding out the default collation of a charset for backwards compatibility reasons. 
+  * State. In libmysql it is always the value 1. In libmysql it was a bitflag of internal characteristics of the character set. It has no use in PHP.
+
+The proposal is to deprecate and remove this function, and its OO-style alias <php>mysqli::get_charset()</php>, and later remove it without a substitute. It's pretty unlikely that any PHP project still uses this function, and if they do, they probably don't know that it returns falsified information. The only uses I was able to find (see the user comment in PHP manual) are people incorrectly assuming that it returns the currently set collation. By removing this function, we reduce one more point of confusion for PHP users. 
+
+If accepted, calling <php>mysqli_get_charset()</php> will emit a deprecation notice:
+
+<blockquote>
+Deprecated: Function mysqli_get_charset() is deprecated, did you mean mysqli_character_set_name()?
+</blockquote>
+
+The reason for this message is that <php>mysqli_get_charset</php> seems like a logical antonym to <php>mysqli_set_charset</php> and people wanting to know the name of currently selected character set should use <php>mysqli_character_set_name</php>
+
+<doodle title="Deprecate mysqli_get_charset()?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+==== Deprecate passing a $sessionhandler object to session_set_save_handler() which does not contain the create_sid() and validateId() methods ====
+
+  * Author: Gina Peter Banyard <girgias@php.net>
+
+User-defined session handlers aren't forced to implement methods that would ensure that the session extension is well behaved in regards to the ''session.use_strict_mode'' INI setting. This is important as the default value for it has been changed in the [[rfc:session_security_defaults|"Secure Session Configuration Defaults" RFC]], and should never be disabled.
+
+The methods which are required for the behaviour to be well-defined are <php>create_sid()</php> and <php>validateId()</php>.
+
+The proposal is effectively integrating the <php>SessionIdInterface</php> interface and the <php>validateId()</php> method from the <php>SessionUpdateTimestampHandlerInterface</php> interface into the <php>SessionHandlerInterface</php> interface.
+
+Therefore, we propose to emit a deprecation when calling <php>session_set_save_handler()</php> with an object that doesn't implement the <php>create_sid()</php> and <php>validateId()</php> methods, regardless of whether it implements either <php>SessionIdInterface</php> or <php>SessionUpdateTimestampHandlerInterface</php>. But we also propose to emit a warning when implementing the <php>SessionHandlerInterface</php> interface on a class which doesn't define the <php>create_sid()</php> or <php>validateId()</php> methods.
+
+If accepted, calling <php>session_set_save_handler()</php> with an object that doesn't implement the <php>create_sid()</php> and <php>validateId()</php> methods will emit the following deprecation:
+
+<blockquote>
+Deprecated: Providing an object to argument #1 ($sessionhandler) which does not have the {create_sid|validateId}() method defined is deprecated
+</blockquote>
+
+And the following warning will be emitted when implementing <php>SessionHandlerInterface</php> on a class which doesn't define the <php>create_sid()</php> or <php>validateId()</php> methods:
+
+<blockquote>
+Warning: Interface SessionHandlerInterface will require the {create_sid|validateId}() method in PHP 9.0
+</blockquote>
+
+In PHP 9 the <php>validateId()</php> method would be removed from <php>SessionUpdateTimestampHandlerInterface</php>.
+
+As a future scope, during the PHP 9 release cycle one could deprecate the <php>SessionIdInterface</php> interface as it effectively becomes useless.
+
+<doodle title="Deprecate passing a $sessionhandler object to session_set_save_handler() which does not contain the create_sid() and validateId() methods?" voteType="single" closed="true" closeon="2026-01-01T15:30:00Z">
+   * Yes
+   * No
+   * Abstain
+</doodle>
+
+===== Backward Incompatible Changes =====
+
+For PHP 8.6 additional deprecation notices will be emitted.
+
+The actual removal of the affected functionality will happen no earlier than PHP 9.
+
+===== Removed from this proposal =====
+
+The following entries were originally added to this proposal and then dropped.
